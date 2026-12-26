@@ -26,6 +26,9 @@ public static class StarPulseBuild
         AssetDatabase.Refresh();
         if (File.Exists(ScenePath)) return;
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var camera = new GameObject("Flight camera", typeof(Camera)).GetComponent<Camera>();
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = new Color(.055f, .11f, .22f);
         new GameObject("Star Pulse").AddComponent<StarPulseGame>();
         EditorSceneManager.SaveScene(scene, ScenePath);
         AssetDatabase.Refresh();
