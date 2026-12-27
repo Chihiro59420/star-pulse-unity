@@ -1,3 +1,9 @@
+# 雲航脈衝｜原生 WebGL 版本
+
+[遊戲入口](https://chihiro59420.github.io/star-pulse-unity/) · [WebGL 原始碼](docs/README.md)
+
+此版本使用原生 WebGL，無需 Unity 授權。下方保留原 Unity 原型說明。
+
 # Star Pulse｜雲端奇兵：星辰脈衝
 
 以 Unity 6 製作的橫向射擊原型。原創程式繪製的飛行器、浮島與音效皆在本機生成，無需第三方素材。

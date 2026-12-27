@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101f32">
+<title>雲航脈衝｜浮島航線</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="shell">
+  <header class="mast"><div class="brand"><span class="mark">✦</span><span>SKYLINE <b>FLIGHT</b><small>ARCADE DIVISION / 01</small></span></div><div class="mast-right"><span class="live"><i></i> WEBGL READY</span><button id="sound" class="quiet" aria-pressed="false">音效：關</button></div></header>
+  <section class="stage" aria-label="雲航脈衝遊戲畫面">
+    <canvas id="game" width="1000" height="560" tabindex="0" aria-label="橫向射擊遊戲"></canvas>
+    <div class="scan" aria-hidden="true"></div>
+    <div id="hangar" class="hangar">
+      <div class="eyebrow"><span class="dash"></span> FLIGHT LOG / 001</div>
+      <h1>雲航脈衝</h1><p class="subtitle">浮島航線 <span>SKY ISLAND ROUTE</span></p>
+      <p class="intro">穿越漂浮島群，回收能量水晶。<br>切換火力，突破雲海要塞。</p>
+      <div class="loadout"><label for="module">出擊模組</label><select id="module"><option value="shield">護盾核心｜加速恢復</option><option value="magnet">磁力場｜擴大吸附</option><option value="charge">超載核心｜加速蓄力</option></select></div>
+      <div class="actions"><button id="start" class="primary">開始出擊 <span>→</span></button><button id="atlas" class="quiet">單位圖鑑</button></div>
+    </div>
+    <div id="hud" class="hud" hidden>
+      <div><small>分數 SCORE</small><strong id="score">000000</strong></div>
+      <div class="meters"><small id="status">護盾 100 / 裝甲 100</small><div class="meter"><i id="shieldbar"></i></div><div class="meter hp"><i id="hpbar"></i></div></div>
+      <div><small>武器 WEAPON</small><strong id="weapon">紅 Lv.1</strong></div>
+      <div><small>EMP</small><strong id="emp">3</strong></div>
+      <button id="pause" class="quiet">暫停</button>
+    </div>
+    <div id="progress" class="progress" hidden><i></i></div>
+    <div id="bossbar" class="bossbar" hidden><span>浮空要塞</span><i><b></b></i></div>
+    <div id="chargebar" class="chargebar" hidden><i></i></div>
+    <div id="overlay" class="overlay" hidden><div class="dialog"><div id="dialogtag" class="eyebrow"></div><h2 id="dialogtitle"></h2><div id="dialogbody"></div><div class="actions"><button id="continue" class="primary"></button><button id="home" class="quiet">返回機庫</button></div></div></div>
+    <div id="touch" class="touch" hidden><div class="pad" aria-label="移動方向"><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div><div class="touchfire"><button data-key="Space">射擊</button><button id="touchEmp">EMP</button></div></div>
+    <div class="stage-id" aria-hidden="true">SECTOR 01 <span>●</span> SKY ISLANDS</div>
+  </section>
+  <section class="guide"><div><div class="eyebrow dark">PILOT MANUAL</div><h2>飛行操作</h2></div><div class="keys">
+    <div><b>WASD / ↑↓←→</b><span>移動機體</span></div><div><b>Space / J</b><span>射擊，長按蓄力後放開</span></div><div><b>L / Shift</b><span>EMP 清除敵彈</span></div><div><b>P / Esc</b><span>暫停與繼續</span></div>
+  </div></section>
+  <section class="field"><div><div class="eyebrow dark">FIELD NOTES</div><h2>水晶與戰術</h2></div><p>擊破補給機取得水晶，射擊水晶可依紅、藍、黃順序換色。連續拾取同色提升至 Lv.8。紅色散射、藍色貫穿護盾、黃色追蹤。維修包可恢復裝甲。</p></section>
+  <footer>SKYLINE FLIGHT <span>ORIGINAL WEBGL ARCADE PROTOTYPE</span></footer>
+</main>
+<script src="render.js"></script><script src="game.js"></script>
+</body></html>
