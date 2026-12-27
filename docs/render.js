@@ -4,8 +4,10 @@ class FlightRenderer {
   constructor(canvas) {
     this.canvas=canvas;
     const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'});
-    if(!gl) throw new Error('此瀏覽器無法啟用 WebGL，請檢查圖形加速設定。');
     this.gl=gl; this.data=[]; this.colors=new Map();
+    this.ctx=gl?null:canvas.getContext('2d');
+    if(!gl&&!this.ctx)throw new Error('無法建立圖形畫布。');
+    if(gl){
     const shader=(type,source)=>{
       const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
       if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));
@@ -23,6 +25,7 @@ class FlightRenderer {
     gl.vertexAttribPointer(this.a,2,gl.FLOAT,false,24,0);
     gl.vertexAttribPointer(this.c,4,gl.FLOAT,false,24,8);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    }
     let seed=821;const rand=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
     this.stars=Array.from({length:140},()=>[rand()*1100,rand()*350,rand()*1.8+0.5,rand()]);
     this.clouds=Array.from({length:26},()=>[rand()*1700,350+rand()*210,25+rand()*65,rand()]);
@@ -33,9 +36,18 @@ class FlightRenderer {
     return [...this.colors.get(h),alpha];
   }
   vertex(p,c){this.data.push(p[0],p[1],...c);}
-  tri(a,b,c,color,alpha=1){const k=this.col(color,alpha);this.vertex(a,k);this.vertex(b,k);this.vertex(c,k);}
+  css(c){return typeof c==='string'?'#'+c.replace('#',''):'rgb('+c.slice(0,3).map(v=>Math.round(v*255)).join(',')+')';}
+  tri(a,b,c,color,alpha=1){
+    if(this.ctx){this.poly([a,b,c],color,alpha);return;}
+    const k=this.col(color,alpha);this.vertex(a,k);this.vertex(b,k);this.vertex(c,k);
+  }
   poly(points,color,alpha=1){
     if(points.length<3)return;
+    if(this.ctx){
+      const g=this.ctx;g.globalAlpha=alpha;g.fillStyle=this.css(color);g.beginPath();
+      g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);
+      g.closePath();g.fill();g.globalAlpha=1;return;
+    }
     // Ear clipping preserves the cut-outs of wing silhouettes.
     const ids=points.map((_,i)=>i);
     let area=0;for(let i=0;i<points.length;i++){let a=points[i],b=points[(i+1)%points.length];area+=a[0]*b[1]-b[0]*a[1];}
@@ -60,12 +72,17 @@ class FlightRenderer {
     }
     if(ids.length===3)this.tri(points[ids[0]],points[ids[1]],points[ids[2]],color,alpha);
   }
-  rect(x,y,w,h,c,a=1){this.tri([x,y],[x+w,y],[x+w,y+h],c,a);this.tri([x,y],[x+w,y+h],[x,y+h],c,a);}
+  rect(x,y,w,h,c,a=1){
+    if(this.ctx){const g=this.ctx;g.globalAlpha=a;g.fillStyle=this.css(c);g.fillRect(x,y,w,h);g.globalAlpha=1;return;}
+    this.tri([x,y],[x+w,y],[x+w,y+h],c,a);this.tri([x,y],[x+w,y+h],[x,y+h],c,a);
+  }
   gradient(y1,y2,c1,c2){
+    if(this.ctx){const g=this.ctx,grad=g.createLinearGradient(0,y1,0,y2);grad.addColorStop(0,this.css(c1));grad.addColorStop(1,this.css(c2));g.fillStyle=grad;g.fillRect(0,y1,1000,y2-y1);return;}
     const a=this.col(c1),b=this.col(c2);
     for(const [p,c] of [[[0,y1],a],[[1000,y1],a],[[1000,y2],b],[[0,y1],a],[[1000,y2],b],[[0,y2],b]])this.vertex(p,c);
   }
   ellipse(x,y,rx,ry,c,a=1,n=20){
+    if(this.ctx){const g=this.ctx;g.globalAlpha=a;g.fillStyle=this.css(c);g.beginPath();g.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),0,0,Math.PI*2);g.fill();g.globalAlpha=1;return;}
     let k=this.col(c,a);
     for(let i=0;i<n;i++){
       let t=i*2*Math.PI/n,u=(i+1)*2*Math.PI/n;
@@ -73,6 +90,7 @@ class FlightRenderer {
     }
   }
   line(x,y,X,Y,width,c,a=1){
+    if(this.ctx){const g=this.ctx;g.globalAlpha=a;g.strokeStyle=this.css(c);g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();g.globalAlpha=1;return;}
     let l=Math.hypot(X-x,Y-y)||1,dx=-(Y-y)/l*width/2,dy=(X-x)/l*width/2;
     this.tri([x+dx,y+dy],[X+dx,Y+dy],[X-dx,Y-dy],c,a);
     this.tri([x+dx,y+dy],[X-dx,Y-dy],[x-dx,y-dy],c,a);
@@ -149,7 +167,8 @@ class FlightRenderer {
     const gl=this.gl,canvas=this.canvas;
     const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
     if(w&&h&&(canvas.width!==w||canvas.height!==h)){canvas.width=w;canvas.height=h;}
-    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.06,.12,.19,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    if(gl){gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.06,.12,.19,1);gl.clear(gl.COLOR_BUFFER_BIT);}
+    else this.ctx.setTransform(canvas.width/1000,0,0,canvas.height/560,0,0);
     this.data=[];let t=state.time;
     this.gradient(0,220,'12253e','376c83');this.gradient(220,560,'376c83','b2d9c0');
     this.ellipse(814,113,64,64,'f0d398',.12,48);this.ellipse(814,113,47,47,'f0d398',.9,48);
@@ -185,8 +204,8 @@ class FlightRenderer {
       for(const p of state.particles)this.ellipse(p.x,p.y,p.life*5+1,p.life*3+1,p.color,Math.min(1,p.life*2),8);
       if(state.flash>0)this.rect(0,0,1000,560,'9eece4',state.flash*.5);
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.data),gl.DYNAMIC_DRAW);
-    gl.drawArrays(gl.TRIANGLES,0,this.data.length/6);
+    if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.data),gl.DYNAMIC_DRAW);
+    gl.drawArrays(gl.TRIANGLES,0,this.data.length/6);}
   }
 }
 window.FlightRenderer=FlightRenderer;

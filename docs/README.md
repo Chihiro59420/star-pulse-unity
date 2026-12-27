@@ -14,7 +14,7 @@
 
 ## 本機執行
 
-在此目錄執行 `python3 -m http.server 8000`，然後開啟 http://localhost:8000/。瀏覽器需支援 WebGL。
+在此目錄執行 `python3 -m http.server 8000`，然後開啟 http://localhost:8000/。瀏覽器優先使用 WebGL，無法建立 WebGL 畫布時自動切換 Canvas 2D 相容模式。
 
 ## 素材來源
 

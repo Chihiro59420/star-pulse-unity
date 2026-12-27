@@ -8,6 +8,7 @@ try{renderer=new FlightRenderer(canvas);}catch(e){
   $('hangar').innerHTML='<h2>WebGL 無法啟用</h2><p>請開啟瀏覽器的圖形加速，或改用支援 WebGL 的瀏覽器。</p>';
   document.querySelector('.live').textContent='WEBGL OFFLINE';return;
 }
+if(!renderer.gl)document.querySelector('.live').textContent='CANVAS COMPATIBLE';
 let audio=null,sound=false;
 function beep(freq,duration=.07,type='sine',volume=.035,slide=0){
   if(!sound)return;
